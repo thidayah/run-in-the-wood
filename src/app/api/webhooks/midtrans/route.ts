@@ -76,8 +76,8 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: dataParticipant } = await supabaseServer
-      .from('participants')
-      .select(`*, event:events (*)`)
+      .from('ritw_participants')
+      .select(`*, event:ritw_events (*)`)
       .eq('unique_code', uniqueCode)
       .single();
 
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: updateStatusData, error: updateStatusError } = await supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .update({
         payment_status: payment_status,
         payment_date: payment_status === 'paid' ? payment_date : null,
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
 
     if (payment_status === 'failed') {
       const { error: updateParticipantError } = await supabaseServer
-        .from('events')
+        .from('ritw_events')
         .update({
           current_participants: Math.max(0, dataParticipant.event.current_participants - 1),
           updated_at: new Date().toISOString()
