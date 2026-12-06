@@ -102,6 +102,7 @@ export interface ParticipantDetailResponse {
     price: number
     registration_open: boolean
     image_url?: string
+    group_whatsapp_url: string | null
   }
 }
 

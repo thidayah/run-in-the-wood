@@ -1,6 +1,6 @@
 import { ApiResponse } from '@/lib/api-response'
 import { CreateEvent, UpdateEvent } from "./supabase/events/types"
-import { CreateParticipant, Participant, ParticipantsResponse } from "./supabase/participants/types"
+import { CreateParticipant, Participant, ParticipantDetailResponse, ParticipantsResponse } from "./supabase/participants/types"
 
 // const API_BASE_URL = process.env.NEXT_PUBLIC_APP_URL + '/api' || '/api'
 const API_BASE_URL = '/api'
@@ -119,7 +119,7 @@ export const participantsApi = {
 
   // GET participant by unique code
   getByCode: (code: string) =>
-    apiRequest<Participant>(`/participants/code/${code}`),
+    apiRequest<ParticipantDetailResponse>(`/participants/code/${code}`),
 
   // PUT update participant payment status
   updatePayment: (id: string, paymentData: {

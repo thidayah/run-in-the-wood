@@ -14,6 +14,7 @@ interface SendParams {
   paymentDate?: string
   paymentMethod?: string
   paymentUrl?: string,
+  groupWhatsappUrl?: string | null,
   status?: 'pending' | 'paid'
 }
 
@@ -65,6 +66,7 @@ export async function sendPaymentConfirmationEmail
   paymentAmount,
   paymentDate,
   paymentMethod,
+  groupWhatsappUrl,
   status = 'paid'
 }: SendParams) {
   try {
@@ -80,6 +82,7 @@ export async function sendPaymentConfirmationEmail
         paymentAmount,
         paymentDate,
         paymentMethod,
+        groupWhatsappUrl,
         status
       }) as React.ReactElement
     })
