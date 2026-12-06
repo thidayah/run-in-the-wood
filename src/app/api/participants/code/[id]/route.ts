@@ -19,10 +19,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     
     // Get participant with event details
     const { data: participant, error } = await supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .select(`
         *,
-        events (
+        events:ritw_events (
           id,
           title,
           date,
