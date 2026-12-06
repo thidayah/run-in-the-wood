@@ -25,9 +25,9 @@ export async function POST(request: NextRequest) {
     const body: CreateEvent = await request.json()
     
     // Validation
-    if (!body.title || !body.date || !body.location || !body.distance || body.price === undefined) {
+    if (!body.title || !body.date || !body.location || !body.distance || body.price === undefined || !body.group_whatsapp_url?.trim()) {
       return NextResponse.json(
-        errorResponse('Missing required fields: title, date, location, distance, price'),
+        errorResponse('Missing required fields: title, date, location, distance, price, group_whatsapp_url'),
         { status: 400 }
       )
     }

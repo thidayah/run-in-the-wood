@@ -175,6 +175,7 @@ export async function POST(request: NextRequest) {
         paymentAmount: gross_amount,
         paymentDate: payment_date,
         paymentMethod: payment_type.replace(/_/g, ' '),
+        groupWhatsappUrl: dataParticipant.event.group_whatsapp_url,
         status: 'paid'
       })
     }

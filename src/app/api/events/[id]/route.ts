@@ -54,16 +54,28 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     }
     
     // Validate if event exists
+    let existingEvent
     try {
-      await getEventById(id)
+      existingEvent = await getEventById(id)
     } catch {
       return NextResponse.json(
         errorResponse('Event not found'),
         { status: 404 }
       )
     }
+
+    const groupWhatsappUrl = body.group_whatsapp_url?.trim() || existingEvent.group_whatsapp_url
+    if (!groupWhatsappUrl) {
+      return NextResponse.json(
+        errorResponse('group_whatsapp_url is required before this event can be updated'),
+        { status: 400 }
+      )
+    }
     
-    const updatedEvent = await updateEvent(id, body)
+    const updatedEvent = await updateEvent(id, {
+      ...body,
+      group_whatsapp_url: groupWhatsappUrl
+    })
     
     return NextResponse.json(
       successResponse(updatedEvent, 'Event updated successfully'),

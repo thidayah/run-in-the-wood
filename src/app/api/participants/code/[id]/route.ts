@@ -31,7 +31,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
           elevation,
           price,
           registration_open,
-          image_url
+          image_url,
+          group_whatsapp_url
         )
       `)
       .eq('unique_code', id)
