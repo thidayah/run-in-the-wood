@@ -11,6 +11,7 @@ export interface Event {
   current_participants: number
   registration_open: boolean
   image_url: string | null
+  group_whatsapp_url: string | null
   created_at: string
   updated_at: string
 }
@@ -27,6 +28,7 @@ export interface CreateEvent {
   current_participants?: number
   registration_open?: boolean
   image_url?: string
+  group_whatsapp_url: string
 }
 
 export interface UpdateEvent {
@@ -41,4 +43,5 @@ export interface UpdateEvent {
   current_participants?: number
   registration_open?: boolean
   image_url?: string
+  group_whatsapp_url?: string
 }

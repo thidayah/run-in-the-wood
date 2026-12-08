@@ -4,7 +4,7 @@ import { Event, CreateEvent, UpdateEvent } from '@/lib/supabase/events/types'
 // Get all events
 export async function getAllEvents() {
   const { data, error } = await supabaseServer
-    .from('events')
+    .from('ritw_events')
     .select('*')
     .order('date', { ascending: false })
   
@@ -17,7 +17,7 @@ export async function getUpcomingEvents(limit?: number) {
   const today = new Date().toISOString().split('T')[0]
   
   let query = supabaseServer
-    .from('events')
+    .from('ritw_events')
     .select('*')
     .gte('date', today)
     .eq('registration_open', true)
@@ -36,7 +36,7 @@ export async function getUpcomingEvents(limit?: number) {
 // Get event by ID
 export async function getEventById(id: string) {
   const { data, error } = await supabaseServer
-    .from('events')
+    .from('ritw_events')
     .select('*')
     .eq('id', id)
     .single()
@@ -48,7 +48,7 @@ export async function getEventById(id: string) {
 // Create new event
 export async function createEvent(eventData: CreateEvent) {
   const { data, error } = await supabaseServer
-    .from('events')
+    .from('ritw_events')
     .insert([eventData])
     .select()
     .single()
@@ -60,7 +60,7 @@ export async function createEvent(eventData: CreateEvent) {
 // Update event
 export async function updateEvent(id: string, eventData: UpdateEvent) {
   const { data, error } = await supabaseServer
-    .from('events')
+    .from('ritw_events')
     .update(eventData)
     .eq('id', id)
     .select()
@@ -73,7 +73,7 @@ export async function updateEvent(id: string, eventData: UpdateEvent) {
 // Delete event
 export async function deleteEvent(id: string) {
   const { error } = await supabaseServer
-    .from('events')
+    .from('ritw_events')
     .delete()
     .eq('id', id)
   

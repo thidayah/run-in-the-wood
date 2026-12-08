@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
     // Check if event exists and registration is open
     const { data: event, error: eventError } = await supabaseServer
-      .from('events')
+      .from('ritw_events')
       .select('id, title, date, price, max_participants, current_participants, registration_open')
       .eq('id', body.event_id)
       .single()
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
 
     // // Check if email already registered for this event
     // const { data: existingParticipant } = await supabaseServer
-    //   .from('participants')
+    //   .from('ritw_participants')
     //   .select('id')
     //   .eq('event_id', body.event_id)
     //   .eq('email', body.email)
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000)
 
     const { data: existingRegistrations, error: checkError } = await supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .select('id, payment_status, created_at')
       .eq('event_id', body.event_id)
       .eq('email', body.email)
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 
       if (expiredPending.length > 0) {
         await supabaseServer
-          .from('participants')
+          .from('ritw_participants')
           .update({ payment_status: 'expired', updated_at: new Date().toISOString() })
           .in('id', expiredPending.map(r => r.id))
       }
@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
 
     // Insert participant data
     const { data: participant, error: insertError } = await supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .insert([{
         ...body,
         unique_code: uniqueCode,
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest) {
 
     // Update event participant count manually
     const { error: updateError } = await supabaseServer
-      .from('events')
+      .from('ritw_events')
       .update({
         current_participants: event.current_participants + 1,
         updated_at: new Date().toISOString()
@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
 
       // Rollback participant insertion
       await supabaseServer
-        .from('participants')
+        .from('ritw_participants')
         .delete()
         .eq('id', participant.id)
 
@@ -289,9 +289,9 @@ export async function GET(request: NextRequest) {
 
     // First, get total count to validate page range
     let countQuery = supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .select(`*,
-         events!inner (*)`,
+         events:ritw_events!inner (*)`,
         { count: 'exact', head: true }
       )
       .eq('events.registration_open', true)
@@ -364,10 +364,10 @@ export async function GET(request: NextRequest) {
 
     // Build main query
     let query = supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .select(`
         *,
-        events!inner (
+        events:ritw_events!inner (
           id,
           title,
           date,

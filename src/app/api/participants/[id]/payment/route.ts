@@ -32,8 +32,8 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     // Get current participant data
     const { data: participant, error: participantError } = await supabaseServer
-      .from('participants')
-      .select('*, events!inner(*)')
+      .from('ritw_participants')
+      .select('*, events:ritw_events!inner(*)')
       .eq('id', id)
       .single()
     
@@ -57,7 +57,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     
     // Update participant payment status
     const { data: updatedParticipant, error: updateError } = await supabaseServer
-      .from('participants')
+      .from('ritw_participants')
       .update(updateData)
       .eq('id', id)
       .select()
@@ -74,7 +74,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     // If payment is cancelled, decrement event participant count
     if (body.status === 'cancelled' && participant.payment_status !== 'cancelled') {
       const { error: eventUpdateError } = await supabaseServer
-        .from('events')
+        .from('ritw_events')
         .update({
           current_participants: Math.max(0, participant.events.current_participants - 1),
           updated_at: new Date().toISOString()
@@ -89,7 +89,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     // If payment changed from cancelled to paid, increment count
     if (body.status === 'paid' && participant.payment_status === 'cancelled') {
       const { error: eventUpdateError } = await supabaseServer
-        .from('events')
+        .from('ritw_events')
         .update({
           current_participants: participant.events.current_participants + 1,
           updated_at: new Date().toISOString()

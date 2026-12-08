@@ -27,7 +27,8 @@ export default function EditEventPage() {
     elevation: '',
     price: '',
     max_participants: '100',
-    registration_open: true
+    registration_open: true,
+    group_whatsapp_url: ''
   })
 
   useEffect(() => {
@@ -48,7 +49,8 @@ export default function EditEventPage() {
             elevation: event.elevation || '',
             price: event.price.toString(),
             max_participants: event.max_participants.toString(),
-            registration_open: event.registration_open
+            registration_open: event.registration_open,
+            group_whatsapp_url: event.group_whatsapp_url || ''
           })
         } else {
           setError('Event not found')
@@ -81,7 +83,7 @@ export default function EditEventPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!formData.title || !formData.date || !formData.location || !formData.distance || !formData.price) {
+    if (!formData.title || !formData.date || !formData.location || !formData.distance || !formData.price || !formData.group_whatsapp_url.trim()) {
       setError('Please fill in all required fields')
       return
     }
@@ -100,7 +102,8 @@ export default function EditEventPage() {
         elevation: formData.elevation || undefined,
         price: Number(formData.price),
         max_participants: Number(formData.max_participants) || 100,
-        registration_open: formData.registration_open
+        registration_open: formData.registration_open,
+        group_whatsapp_url: formData.group_whatsapp_url.trim()
       }
 
       const response = await eventsApi.update(eventId, eventData)
@@ -226,6 +229,21 @@ export default function EditEventPage() {
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-forest-700 bg-forest-900 text-white placeholder-forest-500 focus:outline-none focus:border-trail-500"
                   placeholder="Image URL"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-forest-300 mb-2">
+                  Event WhatsApp Group URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="url"
+                  name="group_whatsapp_url"
+                  value={formData.group_whatsapp_url}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-lg border border-forest-700 bg-forest-900 text-white placeholder-forest-500 focus:outline-none focus:border-trail-500"
+                  placeholder="https://chat.whatsapp.com/..."
+                  required
                 />
               </div>
 

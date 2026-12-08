@@ -8,6 +8,7 @@ import { Iconify, ICONS } from '@/lib/icons'
 import Template from "@/components/layout/Template"
 import PaymentError from "@/components/ui/PaymentError"
 import PaymentLoading from "@/components/ui/PaymentLoading"
+import { participantsApi } from "@/lib/api-client"
 
 interface TransactionData {
   order_id: string
@@ -29,6 +30,9 @@ export default function PaymentSuccessPage({ searchParams }: { searchParams: Pro
   const statusCode = use(searchParams).status_code
 
   const [transactionData, setTransactionData] = useState<TransactionData | null>(null)
+  const [groupWhatsappUrl, setGroupWhatsappUrl] = useState<string | null>(null)
+  const [groupWhatsappLoading, setGroupWhatsappLoading] = useState(true)
+  const [groupWhatsappError, setGroupWhatsappError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [countdown, setCountdown] = useState(100) // 100 seconds
@@ -46,6 +50,42 @@ export default function PaymentSuccessPage({ searchParams }: { searchParams: Pro
 
     setLoading(false)
   }, [searchParams])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const loadGroupWhatsappUrl = async () => {
+      if (!orderId) {
+        setGroupWhatsappLoading(false)
+        return
+      }
+
+      try {
+        const response = await participantsApi.getByCode(orderId)
+        if (!response.success || !response.data) {
+          throw new Error(response.message || 'Failed to load event group link')
+        }
+
+        if (!cancelled) {
+          setGroupWhatsappUrl(response.data.event.group_whatsapp_url)
+        }
+      } catch (error) {
+        console.error('Failed to load event WhatsApp group link:', error)
+        if (!cancelled) {
+          setGroupWhatsappError('Unable to load the group link. Please contact support if you need help.')
+        }
+      } finally {
+        if (!cancelled) {
+          setGroupWhatsappLoading(false)
+        }
+      }
+    }
+
+    loadGroupWhatsappUrl()
+    return () => {
+      cancelled = true
+    }
+  }, [orderId])
 
   useEffect(() => {
     if (countdown > 0) {
@@ -203,15 +243,23 @@ export default function PaymentSuccessPage({ searchParams }: { searchParams: Pro
                 View All Participants
               </Button> */}
 
-              <Button
-                variant="outline"
-                onClick={() => window.open(process.env.NEXT_PUBLIC_GROUP_WHATSAPP, '_blank')}
-                className="flex items-center gap-2"
-              >
-                <Iconify icon={ICONS.users} className="h-5 w-5" />
-                Join Group Whatsapp
-              </Button>
+              {groupWhatsappUrl && (
+                <Button
+                  variant="outline"
+                  onClick={() => window.open(groupWhatsappUrl, '_blank', 'noopener,noreferrer')}
+                  className="flex items-center gap-2"
+                >
+                  <Iconify icon={ICONS.users} className="h-5 w-5" />
+                  Join Group Whatsapp
+                </Button>
+              )}
             </div>
+
+            {!groupWhatsappLoading && !groupWhatsappUrl && (
+              <p className="mt-4 text-center text-sm text-forest-500">
+                {groupWhatsappError || 'The WhatsApp group link is not available for this event yet.'}
+              </p>
+            )}
 
             {/* Support Link */}
             <div className="mt-8 text-center">

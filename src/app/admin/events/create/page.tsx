@@ -23,7 +23,8 @@ export default function CreateEventPage() {
     elevation: '',
     price: '',
     max_participants: '100',
-    registration_open: true
+    registration_open: true,
+    group_whatsapp_url: ''
   })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -43,7 +44,7 @@ export default function CreateEventPage() {
     e.preventDefault()
 
     // Validation
-    if (!formData.title || !formData.date || !formData.location || !formData.distance || !formData.price) {
+    if (!formData.title || !formData.date || !formData.location || !formData.distance || !formData.price || !formData.group_whatsapp_url.trim()) {
       setError('Please fill in all required fields')
       return
     }
@@ -62,7 +63,8 @@ export default function CreateEventPage() {
         elevation: formData.elevation || undefined,
         price: Number(formData.price),
         max_participants: Number(formData.max_participants) || 100,
-        registration_open: formData.registration_open
+        registration_open: formData.registration_open,
+        group_whatsapp_url: formData.group_whatsapp_url.trim()
       }
 
       const response = await eventsApi.create(eventData)
@@ -153,6 +155,21 @@ export default function CreateEventPage() {
                   onChange={handleChange}
                   className="w-full px-4 py-3 rounded-lg border border-forest-700 bg-forest-900 text-white placeholder-forest-500 focus:outline-none focus:border-trail-500"
                   placeholder="Image URL"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-forest-300 mb-2">
+                  Event WhatsApp Group URL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="url"
+                  name="group_whatsapp_url"
+                  value={formData.group_whatsapp_url}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-lg border border-forest-700 bg-forest-900 text-white placeholder-forest-500 focus:outline-none focus:border-trail-500"
+                  placeholder="https://chat.whatsapp.com/..."
+                  required
                 />
               </div>
 
